@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Vendas</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+            padding-bottom: 100px; /* Espaço para o rodapé flutuante */
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .produto {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .produto-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .produto-nome {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .produto-preco {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .produto-qtd input {
+            width: 60px;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        /* Rodapé Fixo com o Total */
+        .total-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+        }
+        
+        /* Ajuste do botão de limpar */
+        .btn-limpar {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn-limpar:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Calculadora do HP</h1>
+        
+        <div id="lista-produtos"></div>
+
+        <button class="btn-limpar" onclick="limparTudo()">Limpar Quantidades</button>
+    </div>
+
+    <div class="total-footer">
+        Total: R$ <span id="valor-total">0,00</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURE SEUS PRODUTOS AQUI
+        // ==========================================
+        const produtos = [
+            { id: 'prod1', nome: 'Kit Médico', preco: 1200 },
+            { id: 'prod2', nome: 'Bandagem', preco: 450 },
+            { id: 'prod3', nome: 'Gaze', preco: 200 },
+            { id: 'prod4', nome: 'Analgésico', preco: 150 },
+            { id: 'prod5', nome: 'Ritmoneury', preco: 950 },
+            { id: 'prod6', nome: 'Sinkalmy', preco: 850 },
+            { id: 'prod7', nome: 'Revivare', preco: 2300 },
+            { id: 'prod8', nome: 'Analgésico', preco: 150 },
+            { id: 'prod9', nome: 'Adrenalina', preco: 500 }
+            // Para adicionar mais, coloque uma vírgula no de cima e copie a linha!
+        ];
+
+        // ==========================================
+        // 2. LÓGICA DA CALCULADORA (Não precisa mexer)
+        // ==========================================
+        const container = document.getElementById('lista-produtos');
+        const spanTotal = document.getElementById('valor-total');
+
+        // Função para criar a lista na tela
+        function renderizarProdutos() {
+            produtos.forEach(produto => {
+                const div = document.createElement('div');
+                div.className = 'produto';
+                
+                div.innerHTML = `
+                    <div class="produto-info">
+                        <span class="produto-nome">${produto.nome}</span>
+                        <span class="produto-preco">R$ ${produto.preco.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                    <div class="produto-qtd">
+                        <input type="number" id="${produto.id}" min="0" value="0" placeholder="0" oninput="calcularTotal()">
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Função que calcula a soma de tudo
+        function calcularTotal() {
+            let total = 0;
+            
+            produtos.forEach(produto => {
+                // Pega a quantidade digitada no input
+                const inputElement = document.getElementById(produto.id);
+                const quantidade = parseInt(inputElement.value) || 0; // Se estiver vazio, considera 0
+                
+                // Multiplica quantidade pelo preço e soma ao total
+                total += (quantidade * produto.preco);
+            });
+
+            // Atualiza o valor na tela
+            spanTotal.innerText = total.toFixed(2).replace('.', ',');
+        }
+
+        // Função para zerar tudo
+        function limparTudo() {
+            produtos.forEach(produto => {
+                document.getElementById(produto.id).value = '';
+            });
+            calcularTotal();
+        }
+
+        // Inicia a página
+        renderizarProdutos();
+    </script>
+
+</body>
+</html>
